@@ -24,7 +24,7 @@ class AuthFlowTests {
   @Test void registrationLoginAndLogout() throws Exception {
     String email = UUID.randomUUID() + "@example.com";
     String body = "{\"email\":\"" + email + "\",\"password\":\"correct horse battery\"}";
-    assertEquals(200, get("/").statusCode());
+    assertEquals(200, get("/api/auth/csrf").statusCode());
     assertEquals(401, get("/api/auth/me").statusCode());
     assertTrue(post("register", body, false).statusCode() >= 400);
     assertEquals(201, post("register", body, true).statusCode());

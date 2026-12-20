@@ -26,3 +26,12 @@ services:
           property: password
       - key: SESSION_COOKIE_SECURE
         value: "true"
+  - type: web
+    name: ecommerce-web
+    runtime: static
+    buildCommand: echo "Static frontend ready"
+    staticPublishPath: ./frontend/public
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://ecommerce-demo-q6eb.onrender.com/api/*
