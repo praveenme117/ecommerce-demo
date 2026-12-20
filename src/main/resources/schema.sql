@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS accounts (id UUID PRIMARY KEY, email VARCHAR(254) NOT NULL UNIQUE, password_hash VARCHAR(100) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS shop_products (id VARCHAR(40) PRIMARY KEY, name VARCHAR(120) NOT NULL, category VARCHAR(80) NOT NULL, description VARCHAR(500) NOT NULL, price_cents INTEGER NOT NULL CHECK (price_cents > 0), artwork VARCHAR(40) NOT NULL);
+CREATE TABLE IF NOT EXISTS shop_orders (id UUID PRIMARY KEY, account_id UUID NOT NULL REFERENCES accounts(id), created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, total_cents INTEGER NOT NULL CHECK (total_cents > 0));
+CREATE TABLE IF NOT EXISTS shop_order_items (order_id UUID NOT NULL REFERENCES shop_orders(id), product_id VARCHAR(40) NOT NULL, product_name VARCHAR(120) NOT NULL, price_cents INTEGER NOT NULL, quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 20), PRIMARY KEY (order_id, product_id));
+INSERT INTO shop_products SELECT 'cup', 'Stoneware cup', 'Kitchen', 'A simple cup for a slower morning.', 2400, 'cup' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='cup');
+INSERT INTO shop_products SELECT 'throw', 'Woven throw', 'Living', 'A soft layer for your favorite corner.', 6800, 'throw' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='throw');
+INSERT INTO shop_products SELECT 'tote', 'Everyday tote', 'Accessories', 'A roomy companion for daily errands.', 3200, 'tote' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='tote');
+INSERT INTO shop_products SELECT 'vase', 'Sculptural vase', 'Living', 'An understated shape for fresh stems.', 4400, 'vase' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='vase');
+INSERT INTO shop_products SELECT 'board', 'Serving board', 'Kitchen', 'A warm, natural setting for sharing.', 3900, 'board' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='board');
+INSERT INTO shop_products SELECT 'notebook', 'Linen notebook', 'Desk', 'A thoughtful place for everyday ideas.', 1800, 'notebook' WHERE NOT EXISTS (SELECT 1 FROM shop_products WHERE id='notebook');
