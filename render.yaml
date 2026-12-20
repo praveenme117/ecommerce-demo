@@ -1,0 +1,28 @@
+databases:
+  - name: ecommerce-demo-db
+    plan: free
+    databaseName: shop
+    user: shop
+    ipAllowList: []
+
+services:
+  - type: web
+    name: ecommerce-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/shop/products
+    envVars:
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: ecommerce-demo-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: ecommerce-demo-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: ecommerce-demo-db
+          property: password
+      - key: SESSION_COOKIE_SECURE
+        value: "true"

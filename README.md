@@ -28,3 +28,9 @@ Kafka-enabled startup was checked without a broker; event delivery has not yet b
 The React UI includes a searchable catalogue, product details, a browser-session bag, profile and order history. Six sample products are seeded by `schema.sql`. `GET /api/shop/products` is public; `GET /api/shop/orders` and `POST /api/shop/orders` require authentication, and POST also requires CSRF. Order requests contain product IDs and quantities; the server validates them and calculates prices from the catalogue. Orders are scoped to the signed-in account.
 
 Orders are demonstrations only: no payment, inventory, shipping or fulfillment is connected. The bag is kept only for the browser session. `./mvnw test` runs authentication and shop flow tests against H2, including CSRF, validation, server pricing and account isolation. This starter is not production-ready.
+
+## Render demo deployment
+
+The Render Blueprint in `render.yaml` provisions a free Docker web service and free Postgres in the same region. The service obtains database settings from Render, listens on `PORT`, and uses secure cookies. Redis and Kafka are disabled; sessions are in memory and are lost when the instance restarts or spins down.
+
+Render free web services sleep when idle. Free Postgres expires after 30 days; migrate or upgrade before expiry to preserve data. This is a demonstration only, not a production shop: use test data and unique test passwords. No payment or fulfilment is connected.

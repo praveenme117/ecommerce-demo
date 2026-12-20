@@ -126,7 +126,7 @@ function App() {
     content = h('section', { className: 'empty-panel' }, h('h1', null, 'Page not found.'), link('shop', 'Back to shop', 'button dark'));
   }
   return h(React.Fragment, null,
-    h('div', { className: 'announcement' }, 'A development catalogue · Demo orders only'),
+    h('div', { className: 'announcement' }, 'Demo only: use test data and a unique test password · Demo orders only'),
     h('header', { className: 'site-header' }, link('shop', h(React.Fragment, null, h('span', { className: 'brand-mark' }, 'S'), h('span', null, 'SHOP')), 'brand'), h('nav', { 'aria-label': 'Main navigation' }, link('shop', 'Collection', route === 'shop' ? 'active' : ''), link('orders', 'Orders', route === 'orders' ? 'active' : ''), link(account ? 'profile' : 'login', account ? 'Profile' : 'Sign in', route === 'profile' || route === 'login' ? 'active' : ''), link('cart', 'Bag (' + count + ')', route === 'cart' ? 'active' : ''))),
     h('main', null, content),
     h('footer', { className: 'site-footer' }, h('span', null, 'S / SHOP'), h('span', null, 'A development starter. No real purchases.')));
