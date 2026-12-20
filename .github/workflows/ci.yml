@@ -1,0 +1,54 @@
+name: CI and acceptance
+on: [push, pull_request, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: maven}
+      - name: Test and package backend
+        working-directory: backend
+        run: ./mvnw --batch-mode verify
+      - name: Check frontend JavaScript
+        run: node --check frontend/public/app.js
+      - name: Build API image
+        run: docker build -t ecommerce-api-ci .
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env: {POSTGRES_DB: shop, POSTGRES_USER: shop, POSTGRES_PASSWORD: shop}
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/shop
+      SPRING_DATASOURCE_USERNAME: shop
+      SPRING_DATASOURCE_PASSWORD: shop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: maven}
+      - name: Run acceptance flows on PostgreSQL
+        working-directory: backend
+        run: ./mvnw --batch-mode -Dtest=AuthFlowTests,ShopFlowTests test
+      - name: Browser smoke against isolated PostgreSQL
+        working-directory: backend
+        shell: bash
+        run: |
+          ./mvnw --batch-mode spring-boot:run -Dspring-boot.run.profiles=dev > /tmp/shop-uat.log 2>&1 &
+          app=$!
+          trap 'kill "$app" 2>/dev/null || true' EXIT
+          for i in {1..90}; do
+            curl -fsS http://127.0.0.1:8080/api/shop/products >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/api/shop/products >/dev/null || { cat /tmp/shop-uat.log; exit 1; }
+          timeout 45s google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=15000 --dump-dom 'http://127.0.0.1:8080/#/shop' > /tmp/shop-dom.html
+          grep -qF 'Everyday tote' /tmp/shop-dom.html
